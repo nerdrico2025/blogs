@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -281,8 +281,33 @@ describe("telas do painel", () => {
       c-primary c-primary-hex c-highlight c-highlight-hex c-callout c-callout-hex c-header c-header-hex c-header-reset c-header-warning brand-preview pv-logo contrast
       h-tools-on h-tools-icon h-tools-title h-tools-text h-tools-items h-tools-add h-tools-btn-label h-tools-btn-href h-callout-on h-callout-icon h-callout-kicker h-callout-title h-callout-text h-callout-btn-label h-callout-btn-href h-ticker-on h-ticker-rates h-ticker-clocks h-clocks h-clocks-add h-footer h-placeholder
       au-fallback au-name au-role au-short au-full au-photo au-photo-preview au-photo-remove au-photo-info au-alt au-credentials au-specialties au-site au-instagram au-linkedin au-youtube au-x au-email au-preview
-      p-search p-count p-delete-many p-all p-rows t-gtm t-head t-body a-head a-txt slots cats add-cat wb-info wb-new wb-result wb-password wb-copy logout build title msg login-form`.split(/\s+/);
+      p-search p-count p-delete-many p-all p-rows t-gtm t-head t-body a-head a-txt slots cats add-cat wb-info wb-new wb-result wb-password wb-copy sm-url sm-copy sm-open sm-info logout build title msg login-form`.split(/\s+/);
     for (const id of ids) assert.ok(page.includes(`id="${id}"`), id);
     assert.match(page, /Use uma pessoa real e credenciais verdadeiras\./);
+  });
+});
+
+describe("sitemap na aba Domínio", () => {
+  test("sem versão no ar: mostra o endereço e avisa que ainda não existe", async () => {
+    const res = await ctx.app.inject({ url: "/admin/api/sitemap", headers: { cookie } });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.deepEqual(res.json(), { url: `${site.url}/sitemap.xml`, exists: false });
+    assert.equal((await ctx.app.inject({ url: "/admin/api/sitemap" })).statusCode, 401);
+  });
+
+  test("com versão no ar: endereço do robots.txt, total de URLs e data do arquivo", async () => {
+    const dir = path.join(tmp, "current");
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: https://no-ar.example/sitemap.xml\n");
+    await writeFile(path.join(dir, "sitemap.xml"), '<?xml version="1.0"?>\n<urlset><url><loc>https://no-ar.example/</loc></url>\n<url><loc>https://no-ar.example/a/</loc></url></urlset>\n');
+    try {
+      const r = (await ctx.app.inject({ url: "/admin/api/sitemap", headers: { cookie } })).json();
+      assert.equal(r.url, "https://no-ar.example/sitemap.xml");
+      assert.equal(r.exists, true);
+      assert.equal(r.urls, 2);
+      assert.equal(r.generatedAt, statSync(path.join(dir, "sitemap.xml")).mtime.toISOString());
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

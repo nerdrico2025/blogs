@@ -166,7 +166,10 @@ function showScreen(slug, focus) {
   updateDirty();
   if (slug === "artigos") loadPosts();
   if (slug === "paginas") loadPages();
-  if (slug === "dominio") loadReset();
+  if (slug === "dominio") {
+    loadSitemap();
+    loadReset();
+  }
   window.scrollTo(0, 0);
   if (focus) $("screen-title").focus({ preventScroll: true });
 }
@@ -855,6 +858,28 @@ $("f-pages").onsubmit = async (e) => {
     $("save-btn").disabled = false;
   }
 };
+
+/* Sitemap: endereço e dados do sitemap.xml que está no ar */
+async function loadSitemap() {
+  const box = $("sm-info");
+  try {
+    $("sm-copy").textContent = "Copiar endereço";
+    const r = await api("/admin/api/sitemap");
+    $("sm-url").value = r.url;
+    if (!r.exists) return show(box, "O sitemap ainda não existe. Ele aparece aqui depois da primeira publicação do blog.", "warn");
+    const when = new Date(r.generatedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
+    box.replaceChildren(make("p", { textContent: `${r.urls} endereço(s) no sitemap publicado. Última atualização: ${when} (horário de Brasília).` }));
+  } catch (err) {
+    if (err.status === 401) return enter();
+    show(box, err.message, "err");
+  }
+}
+$("sm-copy").onclick = () =>
+  navigator.clipboard.writeText($("sm-url").value).then(
+    () => ($("sm-copy").textContent = "Copiado"),
+    () => show($("msg"), "Não foi possível copiar. Selecione o endereço e copie à mão.", "err")
+  );
+$("sm-open").onclick = () => $("sm-url").value && window.open($("sm-url").value, "_blank", "noopener");
 
 /* Reiniciar para novo domínio */
 async function loadReset() {

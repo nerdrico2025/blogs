@@ -4,7 +4,7 @@
  */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync } from "node:fs";
-import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -448,6 +448,17 @@ export async function registerAdmin(app: FastifyInstance, deps: AdminDeps): Prom
     });
 
     scope.get("/admin/api/reset", session, async () => resetSummary());
+
+    // --- Sitemap: só lê o que está no ar (current/); quem gera é o src/pages/sitemap.xml.ts, a cada publicação ---
+    scope.get("/admin/api/sitemap", session, async () => {
+      // O mesmo endereço do robots.txt publicado; sem ele (blog em configuração), o do domínio em uso
+      const robots = await readFile(path.join(env.currentLink, "robots.txt"), "utf8").catch(() => "");
+      const url = /^Sitemap:\s*(\S+)/im.exec(robots)?.[1] ?? `${site.url}/sitemap.xml`;
+      const file = path.join(env.currentLink, "sitemap.xml");
+      const [xml, info] = await Promise.all([readFile(file, "utf8").catch(() => null), stat(file).catch(() => null)]);
+      if (xml === null || !info) return { url, exists: false };
+      return { url, exists: true, urls: (xml.match(/<url>/g) ?? []).length, generatedAt: info.mtime.toISOString() };
+    });
 
     scope.post("/admin/api/reset", session, async (req) => {
       const summary = await resetSummary();
