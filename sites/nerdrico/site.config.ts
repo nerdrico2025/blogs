@@ -78,13 +78,14 @@ export default defineSiteConfig({
   hideEmptyCategories: true,
 
   nav: [
-    { label: "E-mail Marketing", href: "/categoria/email-marketing/" },
+    // Rótulos curtos para o menu caber numa linha só; o nome completo continua na página da categoria
+    { label: "E-mail", href: "/categoria/email-marketing/" },
     { label: "Copywriting", href: "/categoria/copywriting/" },
-    { label: "Estratégias de Venda", href: "/categoria/estrategias/" },
-    { label: "Afiliados e Produtos Digitais", href: "/categoria/produtos-digitais/" },
+    { label: "Vendas", href: "/categoria/estrategias/" },
+    { label: "Afiliados", href: "/categoria/produtos-digitais/" },
     { label: "Tráfego", href: "/categoria/trafego/" },
     { label: "Ferramentas", href: "/categoria/ferramentas/" },
-    { label: "Mentalidade e Entrevistas", href: "/categoria/mentalidade/" },
+    { label: "Mentalidade", href: "/categoria/mentalidade/" },
   ],
 
   ticker: {
