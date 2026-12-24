@@ -20,21 +20,21 @@ export default defineSiteConfig({
 
   theme: {
     colors: {
-      accent: "#6d28d9",
-      accentHover: "#0e4fb3",
-      heading: "#1e293b",
-      text: "#334155",
-      muted: "#64748b",
-      bg: "#f0f5fa",
+      accent: "#be1e2d",
+      accentHover: "#981824",
+      heading: "#1a1a1a",
+      text: "#333333",
+      muted: "#666666",
+      bg: "#f4f4f4",
       card: "#ffffff",
-      border: "#e5e9ef",
-      soft: "#f7f8fa",
+      border: "#e5e5e5",
+      soft: "#f8f8f8",
       ink: "#111111",
       youtube: "#e00000",
-      calloutFrom: "#174c3c",
-      calloutTo: "#267858",
-      imagePlaceholder: "#e6ebf1",
-      cookieBg: "#04194e",
+      calloutFrom: "#383838",
+      calloutTo: "#1f1f1f",
+      imagePlaceholder: "#eaeaea",
+      cookieBg: "#383838",
     },
     fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     layout: { container: 1140, sidebar: 280, gap: 32 },
@@ -78,13 +78,14 @@ export default defineSiteConfig({
   hideEmptyCategories: true,
 
   nav: [
-    { label: "E-mail Marketing", href: "/categoria/email-marketing/" },
+    // Rótulos curtos para o menu caber numa linha só; o nome completo continua na página da categoria
+    { label: "E-mail", href: "/categoria/email-marketing/" },
     { label: "Copywriting", href: "/categoria/copywriting/" },
-    { label: "Estratégias de Venda", href: "/categoria/estrategias/" },
-    { label: "Afiliados e Produtos Digitais", href: "/categoria/produtos-digitais/" },
+    { label: "Vendas", href: "/categoria/estrategias/" },
+    { label: "Afiliados", href: "/categoria/produtos-digitais/" },
     { label: "Tráfego", href: "/categoria/trafego/" },
     { label: "Ferramentas", href: "/categoria/ferramentas/" },
-    { label: "Mentalidade e Entrevistas", href: "/categoria/mentalidade/" },
+    { label: "Mentalidade", href: "/categoria/mentalidade/" },
   ],
 
   ticker: {
